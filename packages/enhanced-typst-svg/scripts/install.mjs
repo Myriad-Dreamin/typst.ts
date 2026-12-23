@@ -18,8 +18,8 @@ for (const inp of [
 
   let srcDataProc = srcData;
   if (inp.includes('typst.svg.js')) {
-    // escape less-than sign etc for xml
-    srcDataProc = srcDataProc.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // escape less-than sign etc for xml, `&` first so that it is not escaped twice
+    srcDataProc = srcDataProc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   // read data

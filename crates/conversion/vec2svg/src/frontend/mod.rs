@@ -763,6 +763,29 @@ mod tests {
     }
 
     #[test]
+    fn exported_script_is_valid_xml_text() {
+        let svg = SvgExporter::<crate::DefaultExportFeature>::render(&Module::default(), &[], None);
+        let svg = crate::generate_text(svg);
+        let (_, script) = svg
+            .split_once(r#"<script type="text/javascript">"#)
+            .unwrap();
+        let (script, _) = script.split_once("</script>").unwrap();
+
+        assert!(!script.contains('<'), "raw `<` in inline script");
+        // XML predefines only a few named entities, so `&nbsp;` is an error too.
+        for (pos, _) in script.match_indices('&') {
+            let rest = &script[pos..];
+            assert!(
+                ["&amp;", "&lt;", "&gt;"]
+                    .iter()
+                    .any(|e| rest.starts_with(e)),
+                "bare `&` or undefined entity: {:?}",
+                rest.chars().take(20).collect::<String>(),
+            );
+        }
+    }
+
+    #[test]
     fn linear_gradient_points_correct_aspect_ratio() {
         let (x1, y1, x2, y2) = linear_gradient_points(TAU / 8.0, 10.0);
 
