@@ -692,10 +692,8 @@ fn attach_path_styles<'a>(
                 p("stroke-linejoin", join.to_string());
             }
             PathStyle::StrokeMitterLimit(limit) => {
-                p(
-                    "stroke-miterlimit",
-                    (limit.0 * scale.unwrap_or(1.)).to_string(),
-                );
+                // A ratio of the miter length to the stroke width, so it is not scaled.
+                p("stroke-miterlimit", limit.0.to_string());
             }
             PathStyle::StrokeDashArray(array) => {
                 p(
@@ -863,4 +861,34 @@ pub fn generate_text(text_list: Vec<SvgText>) -> String {
         s.write_string_io(&mut string_io);
     }
     string_io
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_scale_applies_to_stroke_lengths_only() {
+        let styles = [
+            PathStyle::StrokeWidth(Scalar(0.5)),
+            PathStyle::StrokeMitterLimit(Scalar(4.)),
+            PathStyle::StrokeDashArray([Scalar(1.), Scalar(2.)].into()),
+            PathStyle::StrokeDashOffset(Scalar(3.)),
+        ];
+
+        let mut attributes = vec![];
+        attach_path_styles(&styles, Some(100.), &mut |key, value| {
+            attributes.push(format!("{key}={value}"));
+        });
+
+        assert_eq!(
+            attributes,
+            [
+                "stroke-width=50",
+                "stroke-miterlimit=4",
+                "stroke-dasharray=100 200",
+                "stroke-dashoffset=300",
+            ]
+        );
+    }
 }
