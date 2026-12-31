@@ -21,17 +21,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Checkout test assets
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Myriad-Dreamin/typst
           ref: assets-files
           path: assets/files
       - name: Checkout Typst test ground truth
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: typst/typst
           ref: v0.15.0
@@ -81,7 +81,7 @@ jobs:
         run: cd packages/typst.ts && TYPST_TS_UPSTREAM_SUITE_DIR=../../typst-ground-truth/tests/suite node scripts/render-skipped-ground-truth-refs.mjs
       - name: Archive Test Results (WebAssembly Renderer in Chrome)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wasm-renderer-chrome.test_points.json.gz
           path: target/typst-artifacts/integrations/renderer/test_points.chrome.json.gz
@@ -94,7 +94,7 @@ jobs:
       - name: Archive Renderer Diff (Vitest)
         id: upload_renderer_diff
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: renderer-diff-vitest
           path: target/typst-artifacts/renderer-diff-vitest
@@ -120,7 +120,7 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: tag # get the tag from package.json
         run: echo "tag=v$(jq -r '.version' package.json)" >> $GITHUB_OUTPUT
       - name: Show tag

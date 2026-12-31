@@ -22,7 +22,7 @@ jobs:
   build:
     runs-on: 'ubuntu-22.04'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install dist
@@ -33,7 +33,7 @@ jobs:
       - name: Install parse changelog
         uses: taiki-e/install-action@parse-changelog
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'yarn'
@@ -45,17 +45,17 @@ jobs:
           yarn draft-release ${{ inputs.tag }}
           echo "draft-release ran successfully"
       - name: 'Upload announcement changelog'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: announcement-changelog.md
           path: target/announcement-changelog.md
       - name: 'Upload announcement'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: announcement-dist.md
           path: target/announcement-dist.md
       - name: 'Upload announcement'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: announcement.gen.md
           path: target/announcement.gen.md
