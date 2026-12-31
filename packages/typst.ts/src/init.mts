@@ -40,8 +40,11 @@ class ComponentBuilder<T> {
     builder: TypstCommonBuilder<T>,
     fonts: (string | Uint8Array | LazyFont)[],
   ): Promise<void> {
-    const escapeImport = new Function('m', 'return import(m)');
     const fetcher = (this.fetcher ||= await (async function () {
+      if (typeof window !== 'undefined' || typeof self !== 'undefined') {
+        return fetch;
+      }
+      const escapeImport = new Function('m', 'return import(m)');
       const { fetchBuilder, FileSystemCache } = await escapeImport('node-fetch-cache');
       const cache = new FileSystemCache({
         /// By default, we don't have a complicated cache policy.

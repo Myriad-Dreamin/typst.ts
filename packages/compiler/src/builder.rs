@@ -12,6 +12,39 @@ use wasm_bindgen::prelude::*;
 
 use crate::TypstCompiler;
 
+thread_local! {
+    static DUMMY_MTIME_FN: js_sys::Function =
+        Closure::<dyn Fn() -> f64>::wrap(Box::new(|| 0.0))
+            .into_js_value()
+            .unchecked_into();
+    static DUMMY_IS_FILE_FN: js_sys::Function =
+        Closure::<dyn Fn() -> bool>::wrap(Box::new(|| true))
+            .into_js_value()
+            .unchecked_into();
+    static DUMMY_REAL_PATH_FN: js_sys::Function =
+        Closure::<dyn Fn(JsValue) -> JsValue>::wrap(Box::new(|path| path))
+            .into_js_value()
+            .unchecked_into();
+    static DUMMY_READ_ALL_FN: js_sys::Function =
+        Closure::<dyn Fn() -> std::result::Result<JsValue, JsValue>>::wrap(Box::new(|| {
+            Err(js_sys::Error::new(
+                "Dummy AccessModel, please initialize compiler with withAccessModel()",
+            )
+            .into())
+        }))
+        .into_js_value()
+        .unchecked_into();
+    static DUMMY_RESOLVE_FN: js_sys::Function =
+        Closure::<dyn Fn() -> std::result::Result<JsValue, JsValue>>::wrap(Box::new(|| {
+            Err(js_sys::Error::new(
+                "Dummy Registry, please initialize compiler with withPackageRegistry()",
+            )
+            .into())
+        }))
+        .into_js_value()
+        .unchecked_into();
+}
+
 #[wasm_bindgen]
 pub struct TypstCompilerBuilder {
     access_model: Option<ProxyAccessModel>,
@@ -40,18 +73,14 @@ impl TypstCompilerBuilder {
     pub fn set_dummy_access_model(&mut self) -> Result<()> {
         self.access_model = Some(ProxyAccessModel {
             context: wasm_bindgen::JsValue::UNDEFINED,
-            mtime_fn: js_sys::Function::new_no_args("return 0"),
-            is_file_fn: js_sys::Function::new_no_args("return true"),
-            real_path_fn: js_sys::Function::new_with_args("path", "return path"),
-            read_all_fn: js_sys::Function::new_no_args(
-                "throw new Error('Dummy AccessModel, please initialize compiler with withAccessModel()')",
-            ),
+            mtime_fn: DUMMY_MTIME_FN.with(Clone::clone),
+            is_file_fn: DUMMY_IS_FILE_FN.with(Clone::clone),
+            real_path_fn: DUMMY_REAL_PATH_FN.with(Clone::clone),
+            read_all_fn: DUMMY_READ_ALL_FN.with(Clone::clone),
         });
         self.package_registry = Some(JsRegistry {
             context: ProxyContext::new(wasm_bindgen::JsValue::UNDEFINED),
-            real_resolve_fn: js_sys::Function::new_no_args(
-                "throw new Error('Dummy Registry, please initialize compiler with withPackageRegistry()')",
-            ),
+            real_resolve_fn: DUMMY_RESOLVE_FN.with(Clone::clone),
         });
         Ok(())
     }
